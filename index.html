@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FRANSZ THE GODS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a000f 0%, #1a0b2e 50%, #0e0220 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Canvas partikel (lapisan atas background) */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container utama form + rinnegan */
+        .glass-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 32px 28px 42px;
+            max-width: 500px;
+            width: 90%;
+            margin: 20px;
+            border: 1px solid rgba(128, 0, 255, 0.4);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(156, 39, 176, 0.2);
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        /* Mata Rinnegan + animasi putar */
+        .rinnegan-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        canvas#rinneganCanvas {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #13002b, #000000);
+            box-shadow: 0 0 25px rgba(156, 39, 176, 0.8), 0 0 50px rgba(128, 0, 255, 0.4);
+            cursor: pointer;
+            transition: transform 0.2s;
+            animation: rotateRinnegan 8s linear infinite;
+        }
+
+        canvas#rinneganCanvas:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px #b77eff;
+        }
+
+        @keyframes rotateRinnegan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Judul */
+        .title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #e2b0ff, #b77eff, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px #9d4edd;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            color: #cb9eff;
+            font-weight: 500;
+            font-size: 0.85rem;
+            margin-bottom: 28px;
+            border-bottom: 1px dashed #6b21a5;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* Form Login */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            margin-top: 12px;
+        }
+
+        .input-group {
+            position: relative;
+            text-align: left;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b77eff;
+            font-size: 1.2rem;
+            z-index: 2;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px 14px 52px;
+            background: rgba(15, 5, 30, 0.8);
+            border: 1px solid #7c3aed;
+            border-radius: 60px;
+            font-size: 1rem;
+            color: #f0e6ff;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            border-color: #c084fc;
+            box-shadow: 0 0 12px #a855f7;
+            background: #0e001f;
+        }
+
+        .input-group input::placeholder {
+            color: #9b7ac2;
+            font-weight: 400;
+        }
+
+        .login-btn {
+            background: linear-gradient(100deg, #7e22ce, #a855f7);
+            border: none;
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.5);
+        }
+
+        .login-btn:active {
+            transform: scale(0.96);
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(100deg, #9333ea, #c084fc);
+            box-shadow: 0 0 18px #b77eff;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            background: #1a0a2e70;
+            padding: 8px 12px;
+            border-radius: 60px;
+            color: #d9b8ff;
+            backdrop-filter: blur(4px);
+        }
+
+        .footer {
+            margin-top: 28px;
+            font-size: 0.7rem;
+            color: #865dbb;
+        }
+
+        @media (max-width: 520px) {
+            .glass-card {
+                padding: 24px 18px;
+            }
+            .title {
+                font-size: 2rem;
+            }
+            canvas#rinneganCanvas {
+                width: 110px;
+                height: 110px;
+            }
+        }
+    </style>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <!-- Canvas partikel ungu gelap bergerak -->
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="glass-card">
+        <!-- Mata Rinnegan berputar (digambar dynamic dengan lingkaran dan tomoe) -->
+        <div class="rinnegan-container">
+            <canvas id="rinneganCanvas" width="300" height="300"></canvas>
+        </div>
+                <div class="title">WELCOME</div>
+        <div class="title">FRANSZ THE GODS</div>
+        <div class="sub">FRANSZ THE GODS OF ZEPETO</div>
+
+        <!-- Form login (demo) -->
+        <form id="loginForm" class="login-form">
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" placeholder="Alamat Email" autocomplete="off" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Sandi" required>
+            </div>
+            <button type="submit" class="login-btn">
+                <i class="fas fa-ghost"></i> SELANJUTNYA
+            </button>
+        </form>
+        <div id="loginMessage" class="message">
+            ✨ CONTOH AKUN = GMAIL + SANDI✨
+        </div>
+        <div class="footer">
+            <i class="fas fa-eye"></i>  MASUKKAN AKUNMU DISINI UNTUK PROFIL GIF
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== 1. PARTIKEL UNGU BIASA HITAM (bergerak) ==========
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            const PARTICLE_COUNT = 180;
+            
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    // kecepatan acak lambat
+                    this.vx = (Math.random() - 0.5) * 0.6;
+                    this.vy = (Math.random() - 0.5) * 0.4 + 0.2; // dominan ke bawah sedikit
+                    this.size = Math.random() * 4 + 1.5;
+                    // warna ungu gelap hingga ungu kehitaman
+                    const purpleDark = `rgba(80, 20, 120, ${Math.random() * 0.6 + 0.2})`;
+                    const darkPurple = `rgba(40, 0, 70, ${Math.random() * 0.7 + 0.2})`;
+                    this.color = Math.random() > 0.6 ? purpleDark : darkPurple;
+                    this.alpha = Math.random() * 0.7 + 0.2;
+                }
+                
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    // loop halus
+                    if (this.x < -20) this.x = width + 20;
+                    if (this.x > width + 20) this.x = -20;
+                    if (this.y < -20) this.y = height + 20;
+                    if (this.y > height + 20) this.y = -20;
+                }
+                
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    // efek glow tipis
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = "rgba(128, 0, 255, 0.5)";
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+            
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push(new Particle());
+                }
+            }
+            
+            function animateParticles() {
+                if (!ctx) return;
+                ctx.clearRect(0, 0, width, height);
+                // transparan tipis biar trail effect smooth
+                ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+                ctx.fillRect(0, 0, width, height);
+                for (let p of particles) {
+                    p.update();
+                    p.draw();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+            
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            
+            // ========== 2. MATA RINNEGAN DETAIL (lingkaran + tomoe) ==========
+            const rinneCanvas = document.getElementById('rinneganCanvas');
+            const rinCtx = rinneCanvas.getContext('2d');
+            // ukuran asli canvas 300x300, tampilan CSS akan 140x140 (tetap tajam)
+            rinneCanvas.width = 300;
+            rinneCanvas.height = 300;
+            
+            function drawRinnegan() {
+                const w = 300, h = 300;
+                const centerX = w/2, centerY = h/2;
+                const radiusOuter = 128;
+                const radiusMiddle = 98;
+                const radiusInner = 48;
+                
+                rinCtx.clearRect(0, 0, w, h);
+                // background radial hitam ke ungu gelap
+                const grad = rinCtx.createRadialGradient(centerX, centerY, 20, centerX, centerY, radiusOuter+10);
+                grad.addColorStop(0, '#1e0033');
+                grad.addColorStop(0.5, '#2c0b44');
+                grad.addColorStop(1, '#0c001b');
+                rinCtx.fillStyle = grad;
+                rinCtx.fillRect(0, 0, w, h);
+                
+                // Lingkaran terluar (garis ungu)
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, radiusOuter, 0, Math.PI*2);
+                rinCtx.strokeStyle = '#b77eff';
+                rinCtx.lineWidth = 3.5;
+                rinCtx.stroke();
+                // lingkaran kedua (tengah)
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, radiusMiddle, 0, Math.PI*2);
+                rinCtx.strokeStyle = '#c68eff';
+                rinCtx.lineWidth = 2.8;
+                rinCtx.stroke();
+                // lingkaran ketiga (inner)
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, radiusInner, 0, Math.PI*2);
+                rinCtx.strokeStyle = '#e5b3ff';
+                rinCtx.lineWidth = 2.5;
+                rinCtx.stroke();
+                
+                // lingkaran paling kecil pusat ( pupil )
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, 12, 0, Math.PI*2);
+                rinCtx.fillStyle = '#c084fc';
+                rinCtx.fill();
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, 6, 0, Math.PI*2);
+                rinCtx.fillStyle = '#000000';
+                rinCtx.fill();
+                
+                // Garis lingkaran konsentris di antara lingkaran (efek rinnegan)
+                for (let r = 70; r <= 110; r += 15) {
+                    rinCtx.beginPath();
+                    rinCtx.arc(centerX, centerY, r, 0, Math.PI*2);
+                    rinCtx.strokeStyle = 'rgba(175, 100, 255, 0.6)';
+                    rinCtx.lineWidth = 1.2;
+                    rinCtx.stroke();
+                }
+                
+                // TOMOE (3 buah) di dalam area antara radiusMiddle dan radiusOuter
+                const tomoeRadius = 35;     // jarak dari pusat ke setiap tomoe
+                const angles = [0, 120, 240]; // derajat
+                const tomoeSize = 23;
+                
+                for (let deg of angles) {
+                    const rad = deg * Math.PI / 180;
+                    const x = centerX + Math.cos(rad) * tomoeRadius;
+                    const y = centerY + Math.sin(rad) * tomoeRadius;
+                    
+                    // gambar bentuk spiral sederhana (tomoe)
+                    rinCtx.save();
+                    rinCtx.translate(x, y);
+                    rinCtx.rotate(rad + Math.PI/2); // arah tomoe menghadap keluar
+                    // bentuk dasar tomoe: lingkaran dengan ekor
+                    rinCtx.beginPath();
+                    rinCtx.arc(0, 0, tomoeSize*0.8, 0, Math.PI*2);
+                    rinCtx.fillStyle = '#b87cff';
+                    rinCtx.fill();
+                    rinCtx.beginPath();
+                    rinCtx.arc(0, 0, tomoeSize*0.5, 0, Math.PI*2);
+                    rinCtx.fillStyle = '#301055';
+                    rinCtx.fill();
+                    // ekor melengkung
+                    rinCtx.beginPath();
+                    rinCtx.ellipse(tomoeSize*0.55, -tomoeSize*0.3, tomoeSize*0.5, tomoeSize*0.35, 0, 0, Math.PI*2);
+                    rinCtx.fillStyle = '#6b21a5';
+                    rinCtx.fill();
+                    rinCtx.beginPath();
+                    rinCtx.ellipse(tomoeSize*0.5, tomoeSize*0.2, tomoeSize*0.4, tomoeSize*0.3, 0.3, 0, Math.PI*2);
+                    rinCtx.fill();
+                    
+                    // titik kecil di pusat tomoe
+                    rinCtx.beginPath();
+                    rinCtx.arc(4, -2, 3, 0, Math.PI*2);
+                    rinCtx.fillStyle = '#e9c4ff';
+                    rinCtx.fill();
+                    rinCtx.restore();
+                }
+                
+                // tambahan lingkaran cahaya tipis
+                rinCtx.beginPath();
+                rinCtx.arc(centerX, centerY, radiusOuter + 4, 0, Math.PI*2);
+                rinCtx.strokeStyle = 'rgba(150, 70, 220, 0.3)';
+                rinCtx.lineWidth = 1.8;
+                rinCtx.stroke();
+                
+                // efek glow ring dalam
+                rinCtx.shadowBlur = 0;
+            }
+            
+            // gambar ulang rinnegan tiap frame? cukup sekali, tapi karena canvas berputar via CSS, tidak perlu redraw terus.
+            // Namun agar detail tetap fresh dan support retina, kita gambar sekali lalu animasi rotate via CSS.
+            drawRinnegan();
+            // optional: jika ingin ada gerakan internal tomoe berdenyut, bisa di set interval tapi tidak wajib.
+            // Tapi kita biarkan mata berputar via CSS class, dan untuk keperluan resposif jika ukuran canvas berubah, gambar ulang.
+            window.addEventListener('resize', () => {
+                // ukuran tetap 300x300, tapi kita gambar ulang supaya tidak pecah
+                drawRinnegan();
+            });
+            
+            // ========== 3. LOGIN DEMO (Email & Password) ==========
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passInput = document.getElementById('password');
+            const msgBox = document.getElementById('loginMessage');
+            
+            // credential demo (bisa diubah sesuka hati)
+            const DEMO_EMAIL = "admin@fransz.com";
+            const DEMO_PASS = "frans123";
+            
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                const password = passInput.value;
+                
+                if (email === "" || password === "") {
+                    msgBox.innerHTML = "⚠️ Isi email dan sandi terlebih dahulu! ⚠️";
+                    msgBox.style.color = "#ffbb88";
+                    setTimeout(() => { msgBox.style.color = "#d9b8ff"; }, 1500);
+                    return;
+                }
+                
+                // validasi sederhana (demo)
+                if (email === DEMO_EMAIL && password === DEMO_PASS) {
+                    msgBox.innerHTML = "✅ Akses DITERIMA! Selamat datang di profile gif, FRANSZGODS ✅";
+                    msgBox.style.color = "#b5ffc7";
+                    // efek ekstra: mengubah sedikit tampilan (optional)
+                    document.querySelector('.glass-card').style.boxShadow = "0 0 30px #b77eff";
+                    setTimeout(() => {
+                        alert("✨ Login Berhasil ✨\nSelamat datang, pewaris Rinnegan!");
+                    }, 100);
+                } else {
+                    msgBox.innerHTML = "❌ Gagal!";
+                    msgBox.style.color = "#ffaaa0";
+                    setTimeout(() => {
+                        msgBox.style.color = "#d9b8ff";
+                        msgBox.innerHTML = "✨ Coba lagi dengan kredensial yang benar ✨";
+                    }, 2000);
+                }
+                emailInput.value = "";
+                passInput.value = "";
+            });
+            
+            // Efek interaksi: klik mata rinnegan memberikan feedback
+            const rinneElement = document.getElementById('rinneganCanvas');
+            rinneElement.addEventListener('click', () => {
+                msgBox.innerHTML = "FRANSZ THE GODS OF ZEPETO";
+                msgBox.style.color = "#e6ccff";
+                setTimeout(() => {
+                    if (msgBox.innerHTML.includes("Franszgods")) 
+                        msgBox.innerHTML = "";
+                }, 2000);
+            });
+        })();
+    </script>
+</body>
+</html>
